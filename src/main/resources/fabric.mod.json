@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "knowhow",
+  "version": "1.0.0",
+  "name": "KnowHow Launcher",
+  "environment": "client",
+  "entrypoints": { "client": ["knowhow.KnowHow"] },
+  "depends": { "minecraft": "~26.3", "fabricloader": ">=0.19.5", "fabric-api": "*" }
+}
