@@ -18,7 +18,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -99,8 +98,8 @@ public class KnowHow implements ClientModInitializer {
                 new KeyMapping("key.knowhow." + name, code, KeyMapping.Category.MISC));
     }
 
-    static Button button(String text, Runnable run, int x, int y, int w) {
-        return Button.builder(Component.literal(text), b -> run.run()).bounds(x, y, w, 20).build();
+    static FlatButton button(String text, Runnable run, int x, int y, int w) {
+        return new FlatButton(text, run, x, y, w);
     }
 
     static void save() {
@@ -200,7 +199,7 @@ public class KnowHow implements ClientModInitializer {
         private static final String[] TABS = {"HUD", "PvP", "Utility"};
         private static final int[] MODULE_TAB = {0, 0, 0, 0, 1, 0};
         private final Screen parent;
-        private final List<Button> items = new ArrayList<>();
+        private final List<FlatButton> items = new ArrayList<>();
         private final List<Integer> itemTabs = new ArrayList<>();
         private int tab;
         private String query = "";
@@ -252,7 +251,7 @@ public class KnowHow implements ClientModInitializer {
         private void filter() {
             int y = height / 2 - 68;
             for (int i = 0; i < items.size(); i++) {
-                Button b = items.get(i);
+                FlatButton b = items.get(i);
                 b.visible = query.isEmpty() ? itemTabs.get(i) == tab
                         : b.getMessage().getString().toLowerCase().contains(query);
                 if (b.visible) {
@@ -266,9 +265,9 @@ public class KnowHow implements ClientModInitializer {
         public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
             super.extractBackground(g, mx, my, delta);
             int x = width / 2 - 150, y = height / 2 - 100;
-            g.fill(x, y, x + 300, y + 232, ACCENT & 0x60FFFFFF);
-            g.fill(x + 1, y + 1, x + 299, y + 231, PANEL);
-            g.text(font, "KnowHow", x + 10, y + 13, ACCENT);
+            g.fill(x, y, x + 300, y + 232, ACCENT);
+            g.fill(x + 1, y + 1, x + 299, y + 231, 0xF00E0E0E);
+            g.text(font, "KNOWHOW *", x + 10, y + 13, ACCENT);
         }
 
         private void openModMenu() {
