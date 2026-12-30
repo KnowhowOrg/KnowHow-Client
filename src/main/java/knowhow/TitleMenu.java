@@ -21,7 +21,7 @@ class TitleMenu extends Screen {
         add("Singleplayer", () -> minecraft.gui.setScreen(new SelectWorldScreen(this)), y);
         add("Multiplayer", () -> minecraft.gui.setScreen(new JoinMultiplayerScreen(this)), y + 24);
         add("KnowHow", () -> minecraft.gui.setScreen(new KnowHow.Menu(this)), y + 48);
-        add("Settings", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options, false)), y + 72);
+        add("Settings", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options)), y + 72);
         add("Quit", () -> minecraft.stop(), y + 96);
         addRenderableWidget(KnowHow.button("Vanilla menu", () -> {
             vanilla = true;
