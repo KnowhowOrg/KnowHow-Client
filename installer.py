@@ -2,7 +2,7 @@ import subprocess, sys, threading, tkinter as tk
 from get_names import NAMES
 
 root = tk.Tk()
-root.title("KnowHow Installer")
+root.title("Sonivo Installer")
 picks = {}
 for mod, label in NAMES.items():
     picks[mod] = tk.BooleanVar(value=True)

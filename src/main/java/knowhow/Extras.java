@@ -13,6 +13,24 @@ class Extras {
     static final int[] PANELS = {0xB0101418, 0x60101418, 0xE0101418};
     static final long START = System.currentTimeMillis();
     private static boolean wasDead;
+    static int deaths, bestCombo;
+    static double walked, speed;
+    private static net.minecraft.world.phys.Vec3 last;
+    private static long watchStart, watchTotal;
+
+    static long minutes() {
+        return (System.currentTimeMillis() - START) / 60000;
+    }
+
+    static void stopwatch() {
+        if (watchStart == 0) {
+            watchTotal = 0;
+            watchStart = System.currentTimeMillis();
+        } else {
+            watchTotal = System.currentTimeMillis() - watchStart;
+            watchStart = 0;
+        }
+    }
 
     static class Point {
         int x, y, z;
@@ -41,6 +59,14 @@ class Extras {
     static void tick(Minecraft mc) {
         if (mc.player == null) return;
         boolean dead = mc.player.isDeadOrDying();
+        var here = mc.player.position();
+        double step = last == null ? 0 : Math.hypot(here.x - last.x, here.z - last.z);
+        last = here;
+        if (step > 10) step = 0; // teleport or world change
+        walked += step;
+        speed = step * 20;
+        bestCombo = Math.max(bestCombo, KnowHow.combo);
+        if (dead && !wasDead) deaths++;
         if (dead && !wasDead) {
             KnowHow.cfg.deaths.put(place(mc), new Point(mc.player.blockPosition()));
             KnowHow.save();
@@ -102,6 +128,25 @@ class Extras {
             if (s.has(DataComponents.FOOD)) food += s.getCount();
         }
         KnowHow.line(g, "Totems " + totems + "  Arrows " + arrows + "  Food " + food, x, y += 13, -1);
+
+        var rt = Runtime.getRuntime();
+        KnowHow.line(g, String.format("%.1f m/s | RAM %d MB", speed,
+                (rt.totalMemory() - rt.freeMemory()) / 1048576), x, y += 13, -1);
+        if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+                && !p.level().getBlockState(hit.getBlockPos()).isAir()) {
+            KnowHow.line(g, p.level().getBlockState(hit.getBlockPos()).getBlock().getName().getString(),
+                    x, y += 13, KnowHow.ACCENT);
+        }
+        long ms = watchStart == 0 ? watchTotal : System.currentTimeMillis() - watchStart;
+        if (ms > 0) KnowHow.line(g, String.format("Timer %d:%04.1f", ms / 60000, ms % 60000 / 1000.0), x, y += 13, -1);
+
+        var c = KnowHow.cfg;
+        if (c.recordCombo > 0 && bestCombo > c.recordCombo) {
+            KnowHow.line(g, "NEW COMBO RECORD: " + bestCombo, x, y += 13, KnowHow.ACCENT);
+        }
+        if (c.recordWalk > 0 && walked > c.recordWalk) {
+            KnowHow.line(g, "NEW DISTANCE RECORD", x, y += 13, KnowHow.ACCENT);
+        }
 
         String place = place(mc);
         y = point(g, "Waypoint", KnowHow.cfg.marks.get(place), x, y);

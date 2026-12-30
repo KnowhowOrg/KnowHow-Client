@@ -3,7 +3,7 @@ import hashlib, json, sys, urllib.parse, urllib.request
 from pathlib import Path
 
 MODS = ["fabric-api", "sodium", "lithium", "ferrite-core", "entityculling",
-        "immediatelyfast", "badoptimizations", "modmenu",
+        "immediatelyfast", "badoptimizations", "modmenu", "spatial-gui",
         "S1v2ASLQ",   # Freelook (hold Z)
         "4KS1JH7I"]   # Low Static Fire
 

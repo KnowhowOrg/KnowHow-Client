@@ -28,12 +28,14 @@ import net.minecraft.world.entity.EquipmentSlot;
 public class KnowHow implements ClientModInitializer {
     static int ACCENT = 0xFF22D3EE, PANEL = 0xB0101418;
     static final String[] NAMES = {"Keystrokes + CPS", "Info", "Armor", "Effects", "Reach + Combo", "Extras"};
-    static final int[][] SIZE = {{82, 100}, {170, 52}, {60, 90}, {130, 60}, {90, 26}, {170, 90}};
+    static final int[][] SIZE = {{82, 100}, {170, 52}, {60, 90}, {130, 60}, {90, 26}, {170, 130}};
 
     static class Config {
         boolean[] on = {true, true, true, true, true, true};
         int[][] pos = {{6, 36}, {100, 6}, {6, 145}, {100, 66}, {200, 6}, {100, 130}};
         int color, panel, profile = 1;
+        int sessions, recordCombo;
+        long recordMins, recordWalk;
         Extras.Profile other;
         java.util.Map<String, Extras.Point> marks = new java.util.HashMap<>(), deaths = new java.util.HashMap<>();
     }
@@ -53,9 +55,16 @@ public class KnowHow implements ClientModInitializer {
             if (Files.exists(FILE)) cfg = new Gson().fromJson(Files.readString(FILE), Config.class);
             if (cfg.on.length != NAMES.length) cfg = new Config();
         } catch (Exception e) {
-            System.out.println("[KnowHow] Could not read settings: " + e);
+            System.out.println("[Sonivo] Could not read settings: " + e);
         }
         Extras.applyColors();
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+            cfg.sessions++;
+            cfg.recordCombo = Math.max(cfg.recordCombo, Extras.bestCombo);
+            cfg.recordMins = Math.max(cfg.recordMins, Extras.minutes());
+            cfg.recordWalk = Math.max(cfg.recordWalk, Math.round(Extras.walked));
+            save();
+        });
         KeyMapping menu = key("menu", InputConstants.KEY_RSHIFT);
         KeyMapping zoom = key("zoom", InputConstants.KEY_C);
 
@@ -88,6 +97,15 @@ public class KnowHow implements ClientModInitializer {
             }
         });
 
+        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+            if (screen instanceof TitleScreen && TitleMenu.vanilla) {
+                net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).add(button("Sonivo menu", () -> {
+                    TitleMenu.vanilla = false;
+                    mc.gui.setScreen(new TitleMenu());
+                }, 8, 8, 100));
+            }
+        });
+
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("knowhow", "hud"),
                 (g, delta) -> drawHud(g));
 
@@ -106,7 +124,7 @@ public class KnowHow implements ClientModInitializer {
         try {
             Files.writeString(FILE, new Gson().toJson(cfg));
         } catch (Exception e) {
-            System.out.println("[KnowHow] Could not save settings: " + e);
+            System.out.println("[Sonivo] Could not save settings: " + e);
         }
     }
 
@@ -203,9 +221,10 @@ public class KnowHow implements ClientModInitializer {
         private final List<Integer> itemTabs = new ArrayList<>();
         private int tab;
         private String query = "";
+        private final long opened = System.currentTimeMillis();
 
         Menu(Screen parent) {
-            super(Component.literal("KnowHow"));
+            super(Component.literal("Sonivo"));
             this.parent = parent;
         }
 
@@ -236,6 +255,8 @@ public class KnowHow implements ClientModInitializer {
             item(2, "Change accent color", () -> { cfg.color = (cfg.color + 1) % 5; Extras.applyColors(); save(); });
             item(2, "Change HUD transparency", () -> { cfg.panel = (cfg.panel + 1) % 3; Extras.applyColors(); save(); });
             item(0, "HUD profile: " + cfg.profile, () -> { Extras.swapProfile(); rebuildWidgets(); });
+            item(2, "Session recap", () -> minecraft.gui.setScreen(new Recap(this)));
+            item(2, "Stopwatch start / stop", Extras::stopwatch);
             item(2, "Edit HUD", () -> minecraft.gui.setScreen(new Editor(this)));
             item(2, "Mod settings", this::openModMenu);
             addRenderableWidget(button("Done", this::onClose, x + 8, top + 204, 70));
@@ -265,9 +286,11 @@ public class KnowHow implements ClientModInitializer {
         public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
             super.extractBackground(g, mx, my, delta);
             int x = width / 2 - 150, y = height / 2 - 100;
-            g.fill(x, y, x + 300, y + 232, ACCENT);
-            g.fill(x + 1, y + 1, x + 299, y + 231, 0xF00E0E0E);
-            g.text(font, "KNOWHOW *", x + 10, y + 13, ACCENT);
+            float t = Math.min(1f, (System.currentTimeMillis() - opened) / 180f);
+            y += (int) ((1 - t) * (1 - t) * 24);
+            FlatButton.round(g, x, y, 300, 232, ACCENT);
+            FlatButton.round(g, x + 1, y + 1, 298, 230, 0xF00E0E0E);
+            g.text(font, "SONIVO", x + 10, y + 13, ACCENT);
         }
 
         private void openModMenu() {
@@ -276,7 +299,7 @@ public class KnowHow implements ClientModInitializer {
                         .getMethod("createModsScreen", Screen.class).invoke(null, this);
                 minecraft.gui.setScreen((Screen) screen);
             } catch (ReflectiveOperationException e) {
-                System.out.println("[KnowHow] Mod Menu is not available: " + e);
+                System.out.println("[Sonivo] Mod Menu is not available: " + e);
             }
         }
 
