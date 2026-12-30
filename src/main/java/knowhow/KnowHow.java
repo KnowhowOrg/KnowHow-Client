@@ -27,13 +27,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class KnowHow implements ClientModInitializer {
-    static final int ACCENT = 0xFF22D3EE, PANEL = 0xB0101418;
-    static final String[] NAMES = {"Keystrokes + CPS", "Info", "Armor", "Effects", "Reach + Combo"};
-    static final int[][] SIZE = {{82, 100}, {170, 52}, {60, 90}, {130, 60}, {90, 26}};
+    static int ACCENT = 0xFF22D3EE, PANEL = 0xB0101418;
+    static final String[] NAMES = {"Keystrokes + CPS", "Info", "Armor", "Effects", "Reach + Combo", "Extras"};
+    static final int[][] SIZE = {{82, 100}, {170, 52}, {60, 90}, {130, 60}, {90, 26}, {170, 90}};
 
     static class Config {
-        boolean[] on = {true, true, true, true, true};
-        int[][] pos = {{6, 36}, {100, 6}, {6, 145}, {100, 66}, {200, 6}};
+        boolean[] on = {true, true, true, true, true, true};
+        int[][] pos = {{6, 36}, {100, 6}, {6, 145}, {100, 66}, {200, 6}, {100, 130}};
+        int color, panel, profile = 1;
+        Extras.Profile other;
+        java.util.Map<String, Extras.Point> marks = new java.util.HashMap<>(), deaths = new java.util.HashMap<>();
     }
 
     static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("knowhow.json");
@@ -53,6 +56,7 @@ public class KnowHow implements ClientModInitializer {
         } catch (Exception e) {
             System.out.println("[KnowHow] Could not read settings: " + e);
         }
+        Extras.applyColors();
         KeyMapping menu = key("menu", InputConstants.KEY_RSHIFT);
         KeyMapping zoom = key("zoom", InputConstants.KEY_C);
 
@@ -67,6 +71,7 @@ public class KnowHow implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            Extras.tick(mc);
             if (mc.player != null && mc.player.hurtTime > 0) combo = 0;
             if (mc.gui.screen() instanceof TitleScreen && !TitleMenu.vanilla) {
                 mc.gui.setScreen(new TitleMenu());
@@ -178,6 +183,7 @@ public class KnowHow implements ClientModInitializer {
             line(g, String.format("Reach %.2f", reach), x, y, -1);
             line(g, "Combo " + combo, x, y + 13, ACCENT);
         }
+        if (cfg.on[5]) Extras.draw(g, cfg.pos[5][0], cfg.pos[5][1]);
         if (cfg.on[3]) {
             int x = cfg.pos[3][0], y = cfg.pos[3][1];
             for (var e : p.getActiveEffects()) {
@@ -192,7 +198,7 @@ public class KnowHow implements ClientModInitializer {
 
     static class Menu extends Screen {
         private static final String[] TABS = {"HUD", "PvP", "Utility"};
-        private static final int[] MODULE_TAB = {0, 0, 0, 0, 1};
+        private static final int[] MODULE_TAB = {0, 0, 0, 0, 1, 0};
         private final Screen parent;
         private final List<Button> items = new ArrayList<>();
         private final List<Integer> itemTabs = new ArrayList<>();
@@ -226,9 +232,14 @@ public class KnowHow implements ClientModInitializer {
             var sprint = minecraft.options.toggleSprint();
             item(1, "Toggle sprint: " + (sprint.get() ? "ON" : "OFF"),
                     () -> { sprint.set(!sprint.get()); minecraft.options.save(); rebuildWidgets(); });
+            item(2, "Set waypoint here", () -> Extras.setWaypoint(minecraft));
+            item(2, "Clear waypoint and death", () -> Extras.clearPoints(minecraft));
+            item(2, "Change accent color", () -> { cfg.color = (cfg.color + 1) % 5; Extras.applyColors(); save(); });
+            item(2, "Change HUD transparency", () -> { cfg.panel = (cfg.panel + 1) % 3; Extras.applyColors(); save(); });
+            item(0, "HUD profile: " + cfg.profile, () -> { Extras.swapProfile(); rebuildWidgets(); });
             item(2, "Edit HUD", () -> minecraft.gui.setScreen(new Editor(this)));
             item(2, "Mod settings", this::openModMenu);
-            addRenderableWidget(button("Done", this::onClose, x + 8, top + 172, 70));
+            addRenderableWidget(button("Done", this::onClose, x + 8, top + 204, 70));
             filter();
         }
 
@@ -255,8 +266,8 @@ public class KnowHow implements ClientModInitializer {
         public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
             super.extractBackground(g, mx, my, delta);
             int x = width / 2 - 150, y = height / 2 - 100;
-            g.fill(x, y, x + 300, y + 200, ACCENT & 0x60FFFFFF);
-            g.fill(x + 1, y + 1, x + 299, y + 199, PANEL);
+            g.fill(x, y, x + 300, y + 232, ACCENT & 0x60FFFFFF);
+            g.fill(x + 1, y + 1, x + 299, y + 231, PANEL);
             g.text(font, "KnowHow", x + 10, y + 13, ACCENT);
         }
 
