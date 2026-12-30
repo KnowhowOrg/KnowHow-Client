@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" width="900" height="240">
+<style>
+.t{font:800 64px Verdana,sans-serif;fill:#22d3ee;animation:in 1.2s ease-out both}
+.s{font:20px Verdana,sans-serif;fill:#e2e8f0;animation:in 1.2s .5s ease-out both}
+.k{fill:#1e293b;stroke:#22d3ee;animation:press 2s infinite}
+.l{font:700 20px monospace;fill:#fff;text-anchor:middle}
+.bar{fill:#22d3ee;animation:slide 4s linear infinite}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes press{0%,20%{fill:#22d3ee}30%,100%{fill:#1e293b}}
+@keyframes slide{from{transform:translateX(-200px)}to{transform:translateX(900px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="900" height="240" rx="16" fill="#0b1120"/>
+<text class="t" x="48" y="112">KnowHow</text>
+<text class="s" x="50" y="152">Client-side Fabric mod for Minecraft 26.3</text>
+<rect class="k" x="720" y="60" width="52" height="52" rx="8"/>
+<rect class="k" style="animation-delay:.5s" x="662" y="118" width="52" height="52" rx="8"/>
+<rect class="k" style="animation-delay:1s" x="720" y="118" width="52" height="52" rx="8"/>
+<rect class="k" style="animation-delay:1.5s" x="778" y="118" width="52" height="52" rx="8"/>
+<text class="l" x="746" y="93">W</text><text class="l" x="688" y="151">A</text>
+<text class="l" x="746" y="151">S</text><text class="l" x="804" y="151">D</text>
+<rect class="bar" y="228" width="200" height="4"/>
+</svg>
