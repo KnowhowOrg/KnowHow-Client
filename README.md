@@ -1,2 +1,12 @@
-# KnowHow-Client
-A client-side Fabric mod for Minecraft 26.3 with a custom title screen, keystrokes and CPS, FPS and coordinates, armor and potion timers, zoom, reach and combo display, and a movable HUD.
+# KnowHow Client
+Client-side Fabric mod for Minecraft 26.3. Written with AI (Claude).
+
+## Install
+Needs Fabric Loader and Fabric API. Put the jar in your mods folder.
+
+## Controls
+- Right Shift: menu
+- C: zoom
+
+## Note
+Some servers restrict HUD features. Check their rules.
